@@ -124,14 +124,23 @@ CResource::~CResource()
     pKeyBinds->SetAllCommandsActive(m_strResourceName, false);
 
     // Additional cleanup: remove any remaining resource bindings that weren't caught by SetAllCommandsActive
-    for (auto& bind : *pKeyBinds)
+    for (auto iter = pKeyBinds->begin(); iter != pKeyBinds->end();)
     {
+        CKeyBind* bind = (iter++)->get();
         if (bind->type == KeyBindType::COMMAND)
         {
-            auto commandBind = static_cast<CCommandBind*>(bind.get());
+            auto commandBind = static_cast<CCommandBind*>(bind);
             if (commandBind->context == BindingContext::RESOURCE && commandBind->resource == m_strResourceName)
             {
-                pKeyBinds->Remove(commandBind);
+                if (commandBind->isReplacingScriptKey)
+                {
+                    commandBind->wasCreatedByScript = false;
+                    commandBind->isReplacingScriptKey = false;
+                }
+                else if (commandBind->wasCreatedByScript)
+                {
+                    pKeyBinds->Remove(commandBind);
+                }
             }
         }
     }
