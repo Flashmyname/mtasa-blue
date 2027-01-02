@@ -597,7 +597,7 @@ bool CConsoleCommands::Msg(CConsole* pConsole, const char* szInArguments, CClien
                     if (szMessage)
                     {
                         // Long/short enough?
-                        size_t sizeMessage = MbUTF8ToUTF16(szArguments).size();
+                        size_t sizeMessage = MbUTF8ToUTF16(szMessage).size();
 
                         if (sizeMessage >= MIN_CHAT_LENGTH && sizeMessage <= MAX_CHAT_LENGTH)
                         {
