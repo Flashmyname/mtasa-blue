@@ -43,6 +43,17 @@ bool CConsole::HandleInput(const char* szCommand, CClient* pClient, CClient* pEc
     COPY_CSTR_TO_TEMP_BUFFER(szCommandBuffer, szCommand, MAX_COMMAND_LENGTH * 4 + 1);
     stripControlCodes(szCommandBuffer);
 
+    // Cut it at MAX_COMMAND_LENGTH characters (UTF-8 continuation bytes don't count)
+    size_t numCharacters = 0;
+    for (char* szCharacter = szCommandBuffer; *szCharacter; ++szCharacter)
+    {
+        if ((*szCharacter & 0xC0) != 0x80 && ++numCharacters > MAX_COMMAND_LENGTH)
+        {
+            *szCharacter = '\0';
+            break;
+        }
+    }
+
     // Split it into two parts: Key and argument
     char* szKey = strtok(szCommandBuffer, " ");
     char* szArguments = strtok(NULL, "\0");
